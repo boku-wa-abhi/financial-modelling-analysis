@@ -1,44 +1,62 @@
 /**
- * Shared utility functions for pages.
+ * Shared utilities — Plotly theme, toasts, formatters.
+ * Institutional charcoal/teal chart theme.
  */
 
-/** Default Plotly layout for dark theme */
+/** Default Plotly layout — dark institutional */
 export function plotlyLayout(title, overrides = {}) {
   return {
-    title: { text: title, font: { family: 'Inter', size: 16, color: '#f1f5f9' } },
+    title: title ? { text: title, font: { family: 'Inter', size: 14, color: '#b0b8c9' }, x: 0, xanchor: 'left' } : undefined,
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { family: 'Inter', color: '#94a3b8', size: 12 },
-    margin: { t: 50, r: 30, b: 50, l: 60 },
+    font: { family: 'Inter', color: '#6c7a92', size: 11 },
+    margin: { t: title ? 40 : 20, r: 24, b: 44, l: 56 },
     xaxis: {
-      gridcolor: 'rgba(255,255,255,0.06)',
-      zerolinecolor: 'rgba(255,255,255,0.08)',
+      gridcolor: 'rgba(255,255,255,0.03)',
+      zerolinecolor: 'rgba(255,255,255,0.05)',
+      tickfont: { size: 10 },
       ...(overrides.xaxis || {}),
     },
     yaxis: {
-      gridcolor: 'rgba(255,255,255,0.06)',
-      zerolinecolor: 'rgba(255,255,255,0.08)',
+      gridcolor: 'rgba(255,255,255,0.03)',
+      zerolinecolor: 'rgba(255,255,255,0.05)',
+      tickfont: { size: 10 },
       ...(overrides.yaxis || {}),
     },
-    legend: { font: { color: '#94a3b8' }, bgcolor: 'rgba(0,0,0,0)' },
+    legend: {
+      font: { color: '#6c7a92', size: 11 },
+      bgcolor: 'rgba(0,0,0,0)',
+      borderwidth: 0,
+      orientation: 'h',
+      y: -0.15,
+    },
     ...overrides,
   };
 }
 
 export const plotlyConfig = { responsive: true, displayModeBar: false };
 
-/** Show a toast error */
-export function showToast(message) {
+/** Show a toast */
+export function showToast(message, type = 'error') {
   const existing = document.querySelector('.toast');
   if (existing) existing.remove();
   const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = message;
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<span class="toast-icon">${type === 'error' ? '✕' : '✓'}</span><span>${message}</span>`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 5000);
+  setTimeout(() => el.remove(), 6000);
 }
 
-/** Format a metric — color positive green, negative red */
+/** Show an inline error block */
+export function errorBlockHtml(message) {
+  return `
+    <div class="error-block">
+      <strong>Request Failed</strong>
+      ${message}
+    </div>`;
+}
+
+/** Format a metric card */
 export function metricHtml(label, value, suffix = '%') {
   const num = parseFloat(value);
   const cls = num > 0 ? 'positive' : num < 0 ? 'negative' : 'neutral';
@@ -49,8 +67,8 @@ export function metricHtml(label, value, suffix = '%') {
     </div>`;
 }
 
-/** Build a loading state */
-export function loadingHtml(text = 'Fetching data...') {
+/** Loading spinner */
+export function loadingHtml(text = 'Processing request…') {
   return `
     <div class="loading-overlay">
       <div class="big-spinner"></div>
@@ -58,12 +76,10 @@ export function loadingHtml(text = 'Fetching data...') {
     </div>`;
 }
 
-/** Today's date ISO */
 export function today() {
   return new Date().toISOString().split('T')[0];
 }
 
-/** Two years ago ISO */
 export function twoYearsAgo() {
   const d = new Date();
   d.setFullYear(d.getFullYear() - 2);

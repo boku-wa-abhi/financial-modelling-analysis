@@ -1,17 +1,17 @@
 /**
- * Backtesting page — strategy selection, equity curve chart, trade log.
+ * Backtesting page — institutional design.
  */
 import { api } from '../api.js';
-import { plotlyLayout, plotlyConfig, showToast, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
+import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
 
 export function renderBacktest(container) {
   container.innerHTML = `
     <div class="page-header">
-      <h2>⚡ Backtesting</h2>
-      <p>Test trading strategies against a buy-and-hold benchmark</p>
+      <h2>Backtesting Engine</h2>
+      <p>Evaluate trading strategies against buy-and-hold benchmarks</p>
     </div>
 
-    <div class="card" style="margin-bottom:24px">
+    <div class="card" style="margin-bottom:20px">
       <div class="form-grid">
         <div class="form-group">
           <label>Ticker</label>
@@ -28,7 +28,7 @@ export function renderBacktest(container) {
         </div>
         <div class="form-group">
           <label>Benchmark</label>
-          <input type="text" id="bt-benchmark" value="SPY" placeholder="SPY" />
+          <input type="text" id="bt-benchmark" value="SPY" />
         </div>
         <div class="form-group">
           <label>Start Date</label>
@@ -56,7 +56,7 @@ async function runBacktest() {
   const resultsEl = document.getElementById('bt-results');
   btn.classList.add('loading');
   btn.disabled = true;
-  resultsEl.innerHTML = loadingHtml('Running backtest…');
+  resultsEl.innerHTML = loadingHtml('Downloading data and running backtest…');
 
   try {
     const data = await api.backtest({
@@ -72,8 +72,8 @@ async function runBacktest() {
 
     resultsEl.innerHTML = `
       <div class="compare-row">
-        <div class="compare-label"><span class="compare-dot" style="background:#6366f1"></span>Strategy</div>
-        <div class="compare-label"><span class="compare-dot" style="background:#f59e0b"></span>Benchmark (${data.benchmark})</div>
+        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-1)"></span>Strategy (${data.strategy.toUpperCase()})</div>
+        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-3)"></span>Benchmark (${data.benchmark})</div>
       </div>
 
       <div class="metrics-row">
@@ -83,7 +83,7 @@ async function runBacktest() {
         ${metricHtml('Max Drawdown', m.max_drawdown)}
         ${metricHtml('Volatility', m.volatility)}
       </div>
-      <div class="metrics-row" style="margin-bottom:8px">
+      <div class="metrics-row" style="margin-bottom:6px">
         ${metricHtml('Bench Return', bm.total_return)}
         ${metricHtml('Bench CAGR', bm.cagr)}
         ${metricHtml('Bench Sharpe', bm.sharpe, '')}
@@ -92,19 +92,19 @@ async function runBacktest() {
       </div>
 
       <div class="chart-container">
-        <div class="chart-title">Equity Curve</div>
+        <div class="chart-title">Portfolio Value — Strategy vs Benchmark</div>
         <div id="bt-chart"></div>
       </div>
 
       <div class="card section-gap">
-        <div class="card-title">Trade Log (${data.trades.length} trades)</div>
-        <table class="data-table">
-          <thead><tr><th>Date</th><th>Action</th><th>Price</th><th>Shares</th></tr></thead>
+        <div class="card-title">Trade Log · ${data.trades.length} executions</div>
+        <table class="data-table" style="margin-top:10px">
+          <thead><tr><th>Date</th><th>Side</th><th>Price</th><th>Shares</th></tr></thead>
           <tbody>
             ${data.trades.map(t => `
               <tr>
                 <td>${t.date}</td>
-                <td style="color:${t.action === 'BUY' ? 'var(--green)' : 'var(--red)'}">${t.action}</td>
+                <td style="color:${t.action === 'BUY' ? 'var(--positive)' : 'var(--negative)'};font-weight:500">${t.action}</td>
                 <td>$${t.price}</td>
                 <td>${t.shares}</td>
               </tr>
@@ -114,16 +114,15 @@ async function runBacktest() {
       </div>
     `;
 
-    // Plot equity curve
     const dates = data.equity_curve.map(p => p.date);
     Plotly.newPlot('bt-chart', [
-      { x: dates, y: data.equity_curve.map(p => p.portfolio), name: 'Strategy', line: { color: '#6366f1', width: 2.5 } },
-      { x: dates, y: data.equity_curve.map(p => p.benchmark), name: data.benchmark, line: { color: '#f59e0b', width: 2, dash: 'dot' } },
-    ], plotlyLayout('', { yaxis: { title: 'Portfolio Value ($)', gridcolor: 'rgba(255,255,255,0.06)' } }), plotlyConfig);
+      { x: dates, y: data.equity_curve.map(p => p.portfolio), name: 'Strategy', line: { color: '#38bdb1', width: 2 } },
+      { x: dates, y: data.equity_curve.map(p => p.benchmark), name: data.benchmark, line: { color: '#e5a537', width: 1.5, dash: 'dot' } },
+    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#6c7a92' } } } }), plotlyConfig);
 
   } catch (err) {
     showToast(err.message);
-    resultsEl.innerHTML = '';
+    resultsEl.innerHTML = errorBlockHtml(err.message);
   } finally {
     btn.classList.remove('loading');
     btn.disabled = false;

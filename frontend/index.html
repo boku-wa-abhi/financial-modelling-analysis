@@ -3,37 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Financial Analysis Platform — Backtesting, Risk, Optimization, Stress Testing, Correlations & Technical Indicators" />
-  <title>Financial Analysis Platform</title>
+  <meta name="description" content="Institutional-grade financial analysis platform — Backtesting, Risk, Optimization, Stress Testing, Correlations & Technical Indicators" />
+  <title>FinAnalytics — Financial Analysis Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <div id="app">
-    <!-- Sidebar -->
     <nav id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon">📊</div>
+        <div class="brand-icon">FA</div>
         <h1>FinAnalytics</h1>
       </div>
       <ul class="nav-list">
-        <li><a href="#dashboard" class="nav-link active" data-page="dashboard"><span class="nav-icon">🏠</span>Dashboard</a></li>
-        <li><a href="#backtest" class="nav-link" data-page="backtest"><span class="nav-icon">⚡</span>Backtesting</a></li>
-        <li><a href="#risk" class="nav-link" data-page="risk"><span class="nav-icon">🛡️</span>VaR / CVaR</a></li>
-        <li><a href="#optimize" class="nav-link" data-page="optimize"><span class="nav-icon">🎯</span>Optimization</a></li>
-        <li><a href="#stress" class="nav-link" data-page="stress"><span class="nav-icon">🌊</span>Stress Tests</a></li>
-        <li><a href="#correlations" class="nav-link" data-page="correlations"><span class="nav-icon">🔗</span>Correlations</a></li>
-        <li><a href="#indicators" class="nav-link" data-page="indicators"><span class="nav-icon">📈</span>Indicators</a></li>
+        <li><a href="#dashboard" class="nav-link active" data-page="dashboard"><span class="nav-icon">◉</span>Overview</a></li>
+        <li><a href="#backtest" class="nav-link" data-page="backtest"><span class="nav-icon">↗</span>Backtesting</a></li>
+        <li><a href="#risk" class="nav-link" data-page="risk"><span class="nav-icon">△</span>VaR / CVaR</a></li>
+        <li><a href="#optimize" class="nav-link" data-page="optimize"><span class="nav-icon">◎</span>Optimization</a></li>
+        <li><a href="#stress" class="nav-link" data-page="stress"><span class="nav-icon">⊘</span>Stress Tests</a></li>
+        <li><a href="#correlations" class="nav-link" data-page="correlations"><span class="nav-icon">⬡</span>Correlations</a></li>
+        <li><a href="#indicators" class="nav-link" data-page="indicators"><span class="nav-icon">∿</span>Indicators</a></li>
       </ul>
       <div class="sidebar-footer">
-        <span class="version-badge">v1.0</span>
+        <span class="version-badge">v1.0 · Institutional</span>
       </div>
     </nav>
 
-    <!-- Main content -->
     <main id="content">
       <div id="page-dashboard" class="page active"></div>
       <div id="page-backtest" class="page"></div>
