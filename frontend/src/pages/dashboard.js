@@ -1,37 +1,38 @@
 /**
- * Dashboard — institutional overview with clean tool cards.
+ * Dashboard — Beyond Words Studio · Visual Storytelling.
+ * Narrative-driven overview with cinematic tool cards.
  */
 
 const TOOLS = [
   {
-    icon: '↗', title: 'Backtesting', page: 'backtest',
-    desc: 'Test trading strategies against benchmarks. Supports RSI, SMA crossover, momentum, and mean-reversion strategies with full equity curve analysis.',
-    example: 'Backtest RSI<30 buys on QBTS, 2Y horizon',
+    icon: '⟐', title: 'Backtesting', page: 'backtest',
+    narrative: 'Trace the arc of any trading strategy through historical markets. Uncover how RSI, momentum, and crossover signals would have performed in real-time against benchmarks.',
+    query: '"Backtest RSI<30 entries on QBTS, 2-year horizon"',
   },
   {
-    icon: '△', title: 'Value at Risk', page: 'risk',
-    desc: 'Compute historical and parametric VaR/CVaR at configurable confidence levels. Portfolio-level downside risk quantification.',
-    example: '95% VaR for [IONQ, QBTS, RGTI] portfolio',
+    icon: '◇', title: 'Value at Risk', page: 'risk',
+    narrative: 'Quantify the unseen — measure tail risk at 95% and 99% confidence. Understand the downside narrative of your portfolio before markets reveal it.',
+    query: '"95% VaR for [IONQ, QBTS, RGTI] portfolio"',
   },
   {
-    icon: '◎', title: 'Portfolio Optimization', page: 'optimize',
-    desc: 'Mean-variance, minimum volatility, and risk parity optimization with efficient frontier visualization and optimal weight allocation.',
-    example: 'Optimize [QBTS, IONQ, RGTI] for max Sharpe',
+    icon: '⊕', title: 'Portfolio Optimization', page: 'optimize',
+    narrative: 'Find the optimal balance between risk and reward. Mean-variance frontiers, risk parity, and Sharpe-maximizing allocations — all in one view.',
+    query: '"Optimize [QBTS, IONQ, RGTI] for max Sharpe"',
   },
   {
-    icon: '⊘', title: 'Stress Testing', page: 'stress',
-    desc: 'Scenario analysis for recession, inflation, rate shock, and custom market events. Per-asset impact decomposition.',
-    example: 'Stress test portfolio at +200bp rate shock',
+    icon: '⊗', title: 'Stress Testing', page: 'stress',
+    narrative: 'Imagine the worst — recession, rate shocks, stagflation. See how your portfolio narrative unfolds under extreme market scenarios.',
+    query: '"Stress test portfolio at +200bp rate shock"',
   },
   {
     icon: '⬡', title: 'Correlation Analysis', page: 'correlations',
-    desc: 'Static and rolling correlation matrices across assets. Identify diversification opportunities and regime changes.',
-    example: 'Corr matrix for QBTS, SPY, BTC-USD, N=252',
+    narrative: 'Map the hidden connections between assets. Static and rolling correlations reveal diversification stories and regime shifts over time.',
+    query: '"Correlation matrix: QBTS, SPY, BTC-USD, 252d"',
   },
   {
     icon: '∿', title: 'Technical Indicators', page: 'indicators',
-    desc: 'Overlay SMA, EMA, MACD, Bollinger Bands, and RSI on price charts. Multi-indicator visualization.',
-    example: 'Plot RGTI with 50/200 SMA crossover + RSI',
+    narrative: 'Read the market\'s visual language — overlay SMA, MACD, Bollinger Bands, and RSI on price histories to find inflection narratives.',
+    query: '"Plot RGTI with 50/200 SMA crossover + RSI"',
   },
 ];
 
@@ -39,15 +40,15 @@ export function renderDashboard(container) {
   container.innerHTML = `
     <div class="page-header">
       <h2>Analytics Overview</h2>
-      <p>Select an analysis module to begin</p>
+      <p>Each module tells a different story about your portfolio. Choose a narrative thread to begin exploring.</p>
     </div>
     <div class="dashboard-grid">
       ${TOOLS.map(t => `
         <div class="card tool-card" data-page="${t.page}" id="tool-${t.page}">
           <div class="tool-icon-wrap">${t.icon}</div>
           <div class="tool-title">${t.title}</div>
-          <div class="tool-desc">${t.desc}</div>
-          <div class="tool-example">${t.example}</div>
+          <div class="tool-desc">${t.narrative}</div>
+          <div class="tool-example">${t.query}</div>
         </div>
       `).join('')}
     </div>

@@ -1,5 +1,5 @@
 /**
- * Stress testing page.
+ * Stress testing — Beyond Words Studio theme.
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -8,9 +8,9 @@ export function renderStress(container) {
   container.innerHTML = `
     <div class="page-header">
       <h2>Stress Testing</h2>
-      <p>Scenario-based portfolio resilience analysis</p>
+      <p>Explore how your portfolio narrative unfolds under extreme market scenarios</p>
     </div>
-    <div class="card" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:24px">
       <div class="form-grid">
         <div class="form-group">
           <label>Tickers</label>
@@ -58,7 +58,7 @@ async function runStress() {
   const btn = document.getElementById('stress-run');
   const resultsEl = document.getElementById('stress-results');
   btn.classList.add('loading'); btn.disabled = true;
-  resultsEl.innerHTML = loadingHtml('Running stress test…');
+  resultsEl.innerHTML = loadingHtml('Simulating scenario impact…');
   try {
     const tickers = document.getElementById('stress-tickers').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     const wStr = document.getElementById('stress-weights').value.trim();
@@ -70,13 +70,13 @@ async function runStress() {
     const b = data.baseline;
     const s = data.stressed;
     resultsEl.innerHTML = `
-      <div class="card" style="margin-bottom:16px;padding:14px 20px;">
-        <div style="font-size:0.92rem;font-weight:600;color:var(--text-0)">${data.scenario}</div>
-        <div style="color:var(--text-2);font-size:0.8rem;margin-top:2px">${data.description} · Applied shock: ${data.shock}%</div>
+      <div class="card" style="margin-bottom:18px;padding:16px 24px;">
+        <div style="font-size:0.95rem;font-weight:700;color:var(--ink-0)">${data.scenario}</div>
+        <div style="color:var(--ink-2);font-size:0.82rem;margin-top:3px">${data.description} · Applied shock: ${data.shock}%</div>
       </div>
       <div class="compare-row">
-        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-1)"></span>Baseline</div>
-        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-4)"></span>Stressed</div>
+        <div class="compare-label"><span class="compare-dot" style="background:#fbbf24"></span>Baseline</div>
+        <div class="compare-label"><span class="compare-dot" style="background:#f87171"></span>Stressed</div>
       </div>
       <div class="metrics-row">
         ${metricHtml('Base Return', b.total_return)}
@@ -92,7 +92,7 @@ async function runStress() {
       </div>
       <div class="card section-gap">
         <div class="card-title">Per-Asset Impact Decomposition</div>
-        <table class="data-table" style="margin-top:10px">
+        <table class="data-table" style="margin-top:12px">
           <thead><tr><th>Ticker</th><th>Weight</th><th>Baseline</th><th>Stressed</th><th>Impact</th></tr></thead>
           <tbody>
             ${data.per_asset.map(a => `
@@ -101,7 +101,7 @@ async function runStress() {
                 <td>${(a.weight * 100).toFixed(1)}%</td>
                 <td>${a.baseline_return}%</td>
                 <td style="color:var(--negative)">${a.stressed_return}%</td>
-                <td style="color:var(--negative);font-weight:500">${a.impact}%</td>
+                <td style="color:var(--negative);font-weight:600">${a.impact}%</td>
               </tr>
             `).join('')}
           </tbody>
@@ -110,9 +110,9 @@ async function runStress() {
     `;
     const ec = data.equity_curve;
     Plotly.newPlot('stress-chart', [
-      { x: ec.dates, y: ec.baseline, name: 'Baseline', line: { color: '#38bdb1', width: 2 } },
-      { x: ec.dates, y: ec.stressed, name: 'Stressed', line: { color: '#e5484d', width: 2 } },
-    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#6c7a92' } } } }), plotlyConfig);
+      { x: ec.dates, y: ec.baseline, name: 'Baseline', line: { color: '#fbbf24', width: 2.5 } },
+      { x: ec.dates, y: ec.stressed, name: 'Stressed', line: { color: '#f87171', width: 2.5 } },
+    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#8a8578' } } } }), plotlyConfig);
   } catch (err) {
     showToast(err.message);
     resultsEl.innerHTML = errorBlockHtml(err.message);

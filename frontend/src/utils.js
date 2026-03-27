@@ -1,34 +1,38 @@
 /**
  * Shared utilities — Plotly theme, toasts, formatters.
- * Institutional charcoal/teal chart theme.
+ * Beyond Words Studio — cinematic amber/midnight chart theme.
  */
 
-/** Default Plotly layout — dark institutional */
+/** Default Plotly layout — cinematic midnight */
 export function plotlyLayout(title, overrides = {}) {
   return {
-    title: title ? { text: title, font: { family: 'Inter', size: 14, color: '#b0b8c9' }, x: 0, xanchor: 'left' } : undefined,
+    title: title ? {
+      text: title,
+      font: { family: 'Plus Jakarta Sans', size: 14, color: '#c8c4bc' },
+      x: 0, xanchor: 'left',
+    } : undefined,
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { family: 'Inter', color: '#6c7a92', size: 11 },
-    margin: { t: title ? 40 : 20, r: 24, b: 44, l: 56 },
+    font: { family: 'Plus Jakarta Sans', color: '#8a8578', size: 11 },
+    margin: { t: title ? 44 : 20, r: 24, b: 48, l: 58 },
     xaxis: {
-      gridcolor: 'rgba(255,255,255,0.03)',
-      zerolinecolor: 'rgba(255,255,255,0.05)',
-      tickfont: { size: 10 },
+      gridcolor: 'rgba(255,255,255,0.025)',
+      zerolinecolor: 'rgba(255,255,255,0.04)',
+      tickfont: { size: 10, color: '#5a5548' },
       ...(overrides.xaxis || {}),
     },
     yaxis: {
-      gridcolor: 'rgba(255,255,255,0.03)',
-      zerolinecolor: 'rgba(255,255,255,0.05)',
-      tickfont: { size: 10 },
+      gridcolor: 'rgba(255,255,255,0.025)',
+      zerolinecolor: 'rgba(255,255,255,0.04)',
+      tickfont: { size: 10, color: '#5a5548' },
       ...(overrides.yaxis || {}),
     },
     legend: {
-      font: { color: '#6c7a92', size: 11 },
+      font: { color: '#8a8578', size: 11 },
       bgcolor: 'rgba(0,0,0,0)',
       borderwidth: 0,
       orientation: 'h',
-      y: -0.15,
+      y: -0.16,
     },
     ...overrides,
   };
@@ -42,7 +46,8 @@ export function showToast(message, type = 'error') {
   if (existing) existing.remove();
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
-  el.innerHTML = `<span class="toast-icon">${type === 'error' ? '✕' : '✓'}</span><span>${message}</span>`;
+  const icon = type === 'error' ? '✕' : '✓';
+  el.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 6000);
 }
@@ -68,7 +73,7 @@ export function metricHtml(label, value, suffix = '%') {
 }
 
 /** Loading spinner */
-export function loadingHtml(text = 'Processing request…') {
+export function loadingHtml(text = 'Weaving data narrative…') {
   return `
     <div class="loading-overlay">
       <div class="big-spinner"></div>

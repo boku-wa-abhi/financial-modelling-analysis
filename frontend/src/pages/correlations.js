@@ -1,5 +1,5 @@
 /**
- * Correlation analysis page.
+ * Correlation analysis — Beyond Words Studio theme.
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -8,9 +8,9 @@ export function renderCorrelations(container) {
   container.innerHTML = `
     <div class="page-header">
       <h2>Correlation Analysis</h2>
-      <p>Cross-asset correlation matrices and rolling time-series</p>
+      <p>Map the hidden connections between assets — static matrices and rolling time-series reveal diversification stories</p>
     </div>
-    <div class="card" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:24px">
       <div class="form-grid">
         <div class="form-group">
           <label>Tickers</label>
@@ -40,7 +40,7 @@ async function runCorrelations() {
   const btn = document.getElementById('corr-run');
   const resultsEl = document.getElementById('corr-results');
   btn.classList.add('loading'); btn.disabled = true;
-  resultsEl.innerHTML = loadingHtml('Computing correlations…');
+  resultsEl.innerHTML = loadingHtml('Mapping asset relationships…');
   try {
     const tickers = document.getElementById('corr-tickers').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     const windowVal = document.getElementById('corr-window').value;
@@ -76,23 +76,23 @@ async function runCorrelations() {
     Plotly.newPlot('corr-heatmap', [{
       z, x: t, y: t, type: 'heatmap',
       colorscale: [
-        [0, '#e5484d'], [0.25, '#b54b4b'], [0.5, '#1c2433'],
-        [0.75, '#2a7e78'], [1, '#38bdb1'],
+        [0, '#f87171'], [0.25, '#7f3a3a'], [0.5, '#11142a'],
+        [0.75, '#7a6520'], [1, '#fbbf24'],
       ],
       zmin: -1, zmax: 1,
       text: z.map(row => row.map(v => v.toFixed(2))),
-      texttemplate: '%{text}', textfont: { size: 11, color: '#b0b8c9' },
+      texttemplate: '%{text}', textfont: { size: 11, color: '#c8c4bc' },
     }], { ...plotlyLayout(''), margin: { t: 20, b: 70, l: 70, r: 20 } }, plotlyConfig);
     if (data.rolling && data.rolling.length > 0) {
       const rd = data.rolling[0];
       Plotly.newPlot('corr-rolling', [{
         x: rd.data.map(d => d.date), y: rd.data.map(d => d.correlation),
         type: 'scatter', mode: 'lines',
-        line: { color: '#38bdb1', width: 1.5 },
-        fill: 'tozeroy', fillcolor: 'rgba(56,189,177,0.06)',
+        line: { color: '#fbbf24', width: 1.5 },
+        fill: 'tozeroy', fillcolor: 'rgba(251,191,36,0.04)',
       }], plotlyLayout('', {
-        yaxis: { title: { text: 'Correlation', font: { size: 11, color: '#6c7a92' } }, range: [-1, 1] },
-        shapes: [{ type: 'line', x0: rd.data[0].date, x1: rd.data[rd.data.length-1].date, y0: 0, y1: 0, line: { color: 'rgba(255,255,255,0.08)', width: 1, dash: 'dash' } }],
+        yaxis: { title: { text: 'Correlation', font: { size: 11, color: '#8a8578' } }, range: [-1, 1] },
+        shapes: [{ type: 'line', x0: rd.data[0].date, x1: rd.data[rd.data.length-1].date, y0: 0, y1: 0, line: { color: 'rgba(255,255,255,0.06)', width: 1, dash: 'dash' } }],
       }), plotlyConfig);
     }
   } catch (err) {

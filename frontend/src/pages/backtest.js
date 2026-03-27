@@ -1,5 +1,5 @@
 /**
- * Backtesting page — institutional design.
+ * Backtesting — Beyond Words Studio cinematic theme.
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -8,10 +8,10 @@ export function renderBacktest(container) {
   container.innerHTML = `
     <div class="page-header">
       <h2>Backtesting Engine</h2>
-      <p>Evaluate trading strategies against buy-and-hold benchmarks</p>
+      <p>Trace strategy performance through historical markets — equity curves, trade logs, and comparative benchmarks</p>
     </div>
 
-    <div class="card" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:24px">
       <div class="form-grid">
         <div class="form-group">
           <label>Ticker</label>
@@ -56,7 +56,7 @@ async function runBacktest() {
   const resultsEl = document.getElementById('bt-results');
   btn.classList.add('loading');
   btn.disabled = true;
-  resultsEl.innerHTML = loadingHtml('Downloading data and running backtest…');
+  resultsEl.innerHTML = loadingHtml('Downloading data and tracing strategy narrative…');
 
   try {
     const data = await api.backtest({
@@ -72,8 +72,8 @@ async function runBacktest() {
 
     resultsEl.innerHTML = `
       <div class="compare-row">
-        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-1)"></span>Strategy (${data.strategy.toUpperCase()})</div>
-        <div class="compare-label"><span class="compare-dot" style="background:var(--chart-3)"></span>Benchmark (${data.benchmark})</div>
+        <div class="compare-label"><span class="compare-dot" style="background:#fbbf24"></span>Strategy (${data.strategy.toUpperCase()})</div>
+        <div class="compare-label"><span class="compare-dot" style="background:#60a5fa"></span>Benchmark (${data.benchmark})</div>
       </div>
 
       <div class="metrics-row">
@@ -83,7 +83,7 @@ async function runBacktest() {
         ${metricHtml('Max Drawdown', m.max_drawdown)}
         ${metricHtml('Volatility', m.volatility)}
       </div>
-      <div class="metrics-row" style="margin-bottom:6px">
+      <div class="metrics-row" style="margin-bottom:8px">
         ${metricHtml('Bench Return', bm.total_return)}
         ${metricHtml('Bench CAGR', bm.cagr)}
         ${metricHtml('Bench Sharpe', bm.sharpe, '')}
@@ -98,13 +98,13 @@ async function runBacktest() {
 
       <div class="card section-gap">
         <div class="card-title">Trade Log · ${data.trades.length} executions</div>
-        <table class="data-table" style="margin-top:10px">
+        <table class="data-table" style="margin-top:12px">
           <thead><tr><th>Date</th><th>Side</th><th>Price</th><th>Shares</th></tr></thead>
           <tbody>
             ${data.trades.map(t => `
               <tr>
                 <td>${t.date}</td>
-                <td style="color:${t.action === 'BUY' ? 'var(--positive)' : 'var(--negative)'};font-weight:500">${t.action}</td>
+                <td style="color:${t.action === 'BUY' ? 'var(--positive)' : 'var(--negative)'};font-weight:600">${t.action}</td>
                 <td>$${t.price}</td>
                 <td>${t.shares}</td>
               </tr>
@@ -116,9 +116,9 @@ async function runBacktest() {
 
     const dates = data.equity_curve.map(p => p.date);
     Plotly.newPlot('bt-chart', [
-      { x: dates, y: data.equity_curve.map(p => p.portfolio), name: 'Strategy', line: { color: '#38bdb1', width: 2 } },
-      { x: dates, y: data.equity_curve.map(p => p.benchmark), name: data.benchmark, line: { color: '#e5a537', width: 1.5, dash: 'dot' } },
-    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#6c7a92' } } } }), plotlyConfig);
+      { x: dates, y: data.equity_curve.map(p => p.portfolio), name: 'Strategy', line: { color: '#fbbf24', width: 2.5 } },
+      { x: dates, y: data.equity_curve.map(p => p.benchmark), name: data.benchmark, line: { color: '#60a5fa', width: 1.5, dash: 'dot' } },
+    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#8a8578' } } } }), plotlyConfig);
 
   } catch (err) {
     showToast(err.message);

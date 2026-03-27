@@ -1,5 +1,5 @@
 /**
- * Risk analysis page — VaR / CVaR.
+ * Risk analysis — Beyond Words Studio theme.
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -8,9 +8,9 @@ export function renderRisk(container) {
   container.innerHTML = `
     <div class="page-header">
       <h2>Value at Risk</h2>
-      <p>Historical and parametric VaR / CVaR with return distribution analysis</p>
+      <p>Quantify portfolio downside risk through historical simulation and parametric analysis</p>
     </div>
-    <div class="card" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:24px">
       <div class="form-grid">
         <div class="form-group">
           <label>Tickers</label>
@@ -48,7 +48,7 @@ async function runRisk() {
   const btn = document.getElementById('risk-run');
   const resultsEl = document.getElementById('risk-results');
   btn.classList.add('loading'); btn.disabled = true;
-  resultsEl.innerHTML = loadingHtml('Computing risk metrics…');
+  resultsEl.innerHTML = loadingHtml('Measuring tail risk narrative…');
   try {
     const tickers = document.getElementById('risk-tickers').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     const wStr = document.getElementById('risk-weights').value.trim();
@@ -62,14 +62,14 @@ async function runRisk() {
     const h = data.historical;
     const p = data.parametric;
     resultsEl.innerHTML = `
-      <div style="font-size:0.78rem;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px">Historical Method</div>
+      <div style="font-size:0.78rem;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Historical Method</div>
       <div class="metrics-row">
         ${metricHtml('Daily VaR', h.var)}
         ${metricHtml('Daily CVaR (ES)', h.cvar)}
         ${metricHtml('VaR per $10k', '$' + h.var_dollar, '')}
         ${metricHtml('CVaR per $10k', '$' + h.cvar_dollar, '')}
       </div>
-      <div style="font-size:0.78rem;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px">Parametric (Gaussian)</div>
+      <div style="font-size:0.78rem;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">Parametric (Gaussian)</div>
       <div class="metrics-row">
         ${metricHtml('Daily VaR', p.var)}
         ${metricHtml('Daily CVaR', p.cvar)}
@@ -83,15 +83,15 @@ async function runRisk() {
     `;
     Plotly.newPlot('risk-chart', [{
       x: h.distribution, type: 'histogram', nbinsx: 60,
-      marker: { color: 'rgba(56,189,177,0.4)', line: { color: '#38bdb1', width: 0.5 } },
+      marker: { color: 'rgba(251,191,36,0.35)', line: { color: '#fbbf24', width: 0.5 } },
       name: 'Daily Returns',
     }, {
       x: [h.var, h.var], y: [0, 30], mode: 'lines',
-      line: { color: '#e5484d', width: 1.5, dash: 'dash' },
+      line: { color: '#f87171', width: 1.5, dash: 'dash' },
       name: `VaR ${(h.confidence*100).toFixed(0)}%`,
     }], plotlyLayout('', {
-      xaxis: { title: { text: 'Daily Return (%)', font: { size: 11, color: '#6c7a92' } } },
-      yaxis: { title: { text: 'Frequency', font: { size: 11, color: '#6c7a92' } } },
+      xaxis: { title: { text: 'Daily Return (%)', font: { size: 11, color: '#8a8578' } } },
+      yaxis: { title: { text: 'Frequency', font: { size: 11, color: '#8a8578' } } },
       bargap: 0.02,
     }), plotlyConfig);
   } catch (err) {
