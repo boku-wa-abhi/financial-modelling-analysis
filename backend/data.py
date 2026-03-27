@@ -128,9 +128,20 @@ def download_prices(
             f"  • Future dates selected"
         )
 
-    # yfinance returns multi-level columns when >1 ticker
+    # yfinance 1.x always returns multi-level columns (Price, Ticker)
     if isinstance(raw.columns, pd.MultiIndex):
-        df = raw["Close"]
+        # Extract Close prices
+        if "Close" in raw.columns.get_level_values(0):
+            df = raw["Close"].copy()
+        else:
+            df = raw.iloc[:, :len(tickers)].copy()
+
+        # If single ticker, the result may be a Series → convert to DataFrame
+        if isinstance(df, pd.Series):
+            df = df.to_frame(name=tickers[0])
+        # Ensure column names match ticker symbols (not sub-level names)
+        if len(tickers) == 1 and df.columns.tolist() != tickers:
+            df.columns = tickers
     else:
         df = raw[["Close"]].rename(columns={"Close": tickers[0]})
 
@@ -213,9 +224,12 @@ def download_ohlcv(
             f"contain any trading days."
         )
 
-    # Flatten multi-level columns if present
+    # Flatten multi-level columns if present (yfinance 1.x format)
     if isinstance(raw.columns, pd.MultiIndex):
-        raw.columns = raw.columns.get_level_values(0)
+        raw.columns = [col[0] if isinstance(col, tuple) else col for col in raw.columns]
+    # Deduplicate column names if needed
+    if raw.columns.duplicated().any():
+        raw = raw.loc[:, ~raw.columns.duplicated()]
 
     raw.index = pd.to_datetime(raw.index)
 
