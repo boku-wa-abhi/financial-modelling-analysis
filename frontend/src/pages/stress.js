@@ -1,5 +1,9 @@
 /**
- * Stress testing — Beyond Words Studio theme.
+ * Stress Testing — Beyond Words Studio · Visual Storytelling.
+ *
+ * Charts tell the story:
+ *  1. Equity divergence — shaded "loss zone" between baseline and stressed
+ *  2. Waterfall — per-asset impact bars showing decomposition
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, metricHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -77,6 +81,7 @@ async function runStress() {
       <div class="compare-row">
         <div class="compare-label"><span class="compare-dot" style="background:#fbbf24"></span>Baseline</div>
         <div class="compare-label"><span class="compare-dot" style="background:#f87171"></span>Stressed</div>
+        <div class="compare-label"><span class="compare-dot" style="background:rgba(248,113,113,0.12)"></span>Loss Zone</div>
       </div>
       <div class="metrics-row">
         ${metricHtml('Base Return', b.total_return)}
@@ -87,8 +92,12 @@ async function runStress() {
         ${metricHtml('Stressed Final $', '$' + s.final_value, '')}
       </div>
       <div class="chart-container">
-        <div class="chart-title">Equity Curve — Baseline vs Stressed Scenario</div>
+        <div class="chart-title">Equity Divergence — Baseline vs Stressed</div>
         <div id="stress-chart"></div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Per-Asset Impact Waterfall</div>
+        <div id="stress-waterfall"></div>
       </div>
       <div class="card section-gap">
         <div class="card-title">Per-Asset Impact Decomposition</div>
@@ -108,11 +117,79 @@ async function runStress() {
         </table>
       </div>
     `;
+
     const ec = data.equity_curve;
+
+    // ── 1. Divergence chart with shaded loss zone ────────────
     Plotly.newPlot('stress-chart', [
-      { x: ec.dates, y: ec.baseline, name: 'Baseline', line: { color: '#fbbf24', width: 2.5 } },
-      { x: ec.dates, y: ec.stressed, name: 'Stressed', line: { color: '#f87171', width: 2.5 } },
-    ], plotlyLayout('', { yaxis: { title: { text: 'Value ($)', font: { size: 11, color: '#8a8578' } } } }), plotlyConfig);
+      // Baseline — warm area fill
+      {
+        x: ec.dates, y: ec.baseline,
+        name: 'Baseline',
+        type: 'scatter', mode: 'lines',
+        line: { color: '#fbbf24', width: 2.5, shape: 'spline' },
+        fill: 'tozeroy', fillcolor: 'rgba(251,191,36,0.04)',
+      },
+      // Stressed — red line
+      {
+        x: ec.dates, y: ec.stressed,
+        name: 'Stressed',
+        type: 'scatter', mode: 'lines',
+        line: { color: '#f87171', width: 2.5, shape: 'spline' },
+      },
+      // Loss zone — shade between baseline and stressed
+      {
+        x: ec.dates, y: ec.stressed,
+        name: 'Loss Zone',
+        type: 'scatter', mode: 'lines',
+        line: { color: 'transparent', width: 0 },
+        fill: 'tonexty',
+        fillcolor: 'rgba(248,113,113,0.08)',
+        showlegend: false,
+      },
+    ], plotlyLayout('', {
+      yaxis: { title: { text: 'Portfolio Value ($)', font: { size: 11, color: '#8a8578' } } },
+      annotations: [
+        {
+          x: ec.dates[ec.dates.length - 1],
+          y: ec.baseline[ec.baseline.length - 1],
+          text: `$${b.final_value}`, showarrow: false,
+          font: { size: 10, color: '#fbbf24' }, xshift: 8, yshift: 10,
+        },
+        {
+          x: ec.dates[ec.dates.length - 1],
+          y: ec.stressed[ec.stressed.length - 1],
+          text: `$${s.final_value}`, showarrow: false,
+          font: { size: 10, color: '#f87171' }, xshift: 8, yshift: -10,
+        },
+      ],
+    }), plotlyConfig);
+
+    // ── 2. Waterfall bar chart per asset ──────────────────────
+    const assets = data.per_asset;
+    Plotly.newPlot('stress-waterfall', [{
+      x: assets.map(a => a.ticker),
+      y: assets.map(a => parseFloat(a.impact)),
+      type: 'bar',
+      marker: {
+        color: assets.map(a => parseFloat(a.impact) >= 0 ? 'rgba(74,222,128,0.6)' : 'rgba(248,113,113,0.6)'),
+        line: {
+          color: assets.map(a => parseFloat(a.impact) >= 0 ? '#4ade80' : '#f87171'),
+          width: 1.5,
+        },
+      },
+      text: assets.map(a => `${a.impact}%`),
+      textposition: 'outside',
+      textfont: { color: '#c8c4bc', size: 11, family: 'Plus Jakarta Sans' },
+      hovertemplate: '<b>%{x}</b><br>Impact: %{y:.2f}%<br>Weight: ' + assets.map(a => (a.weight * 100).toFixed(1) + '%').join(',') + '<extra></extra>',
+    }], plotlyLayout('', {
+      yaxis: { title: { text: 'Impact (%)', font: { size: 11, color: '#8a8578' } } },
+      shapes: [{
+        type: 'line', x0: -0.5, x1: assets.length - 0.5, y0: 0, y1: 0,
+        line: { color: 'rgba(255,255,255,0.06)', width: 1 },
+      }],
+    }), plotlyConfig);
+
   } catch (err) {
     showToast(err.message);
     resultsEl.innerHTML = errorBlockHtml(err.message);

@@ -1,5 +1,10 @@
 /**
- * Correlation analysis — Beyond Words Studio theme.
+ * Correlation Analysis — Beyond Words Studio · Visual Storytelling.
+ *
+ * Charts tell the story:
+ *  1. Rich annotated heatmap with custom colorbar
+ *  2. Rolling correlation with regime bands (strong/weak/negative)
+ *  3. Pairwise scatter if available
  */
 import { api } from '../api.js';
 import { plotlyLayout, plotlyConfig, showToast, errorBlockHtml, loadingHtml, today, twoYearsAgo } from '../utils.js';
@@ -50,6 +55,7 @@ async function runCorrelations() {
       start: document.getElementById('corr-start').value,
       end: document.getElementById('corr-end').value,
     });
+
     resultsEl.innerHTML = `
       <div class="chart-container">
         <div class="chart-title">Correlation Matrix · ${data.n_observations} observations</div>
@@ -62,6 +68,8 @@ async function runCorrelations() {
         </div>
       ` : ''}
     `;
+
+    // ── 1. Annotated Heatmap ─────────────────────────────────
     const t = data.tickers;
     const n = t.length;
     const z = [];
@@ -73,26 +81,99 @@ async function runCorrelations() {
       }
       z.push(row);
     }
+
+    // Text annotations with smarter formatting
+    const textMatrix = z.map(row => row.map(v => v.toFixed(2)));
+
     Plotly.newPlot('corr-heatmap', [{
       z, x: t, y: t, type: 'heatmap',
       colorscale: [
-        [0, '#f87171'], [0.25, '#7f3a3a'], [0.5, '#11142a'],
-        [0.75, '#7a6520'], [1, '#fbbf24'],
+        [0, '#dc2626'],   // Strong negative — deep red
+        [0.15, '#f87171'], // Negative
+        [0.35, '#3b2020'], // Weak negative — dark warm
+        [0.5, '#11142a'],  // Zero — midnight (neutral)
+        [0.65, '#1e3a2e'], // Weak positive — dark green
+        [0.85, '#4ade80'], // Positive
+        [1, '#fbbf24'],    // Strong positive — amber
       ],
       zmin: -1, zmax: 1,
-      text: z.map(row => row.map(v => v.toFixed(2))),
-      texttemplate: '%{text}', textfont: { size: 11, color: '#c8c4bc' },
-    }], { ...plotlyLayout(''), margin: { t: 20, b: 70, l: 70, r: 20 } }, plotlyConfig);
+      text: textMatrix,
+      texttemplate: '%{text}',
+      textfont: { size: 12, color: '#f8f6f0', family: 'Plus Jakarta Sans' },
+      hovertemplate: '<b>%{x} ↔ %{y}</b><br>ρ = %{z:.3f}<extra></extra>',
+      colorbar: {
+        title: { text: 'ρ', side: 'right', font: { color: '#8a8578', size: 12 } },
+        tickfont: { color: '#5a5548', size: 10 },
+        outlinewidth: 0,
+        thickness: 12,
+        len: 0.6,
+        tickvals: [-1, -0.5, 0, 0.5, 1],
+        ticktext: ['-1.0', '-0.5', '0.0', '+0.5', '+1.0'],
+      },
+      xgap: 2, ygap: 2,
+    }], {
+      ...plotlyLayout(''),
+      margin: { t: 20, b: 80, l: 80, r: 60 },
+    }, plotlyConfig);
+
+    // ── 2. Rolling correlation with regime bands ─────────────
     if (data.rolling && data.rolling.length > 0) {
       const rd = data.rolling[0];
-      Plotly.newPlot('corr-rolling', [{
-        x: rd.data.map(d => d.date), y: rd.data.map(d => d.correlation),
-        type: 'scatter', mode: 'lines',
-        line: { color: '#fbbf24', width: 1.5 },
-        fill: 'tozeroy', fillcolor: 'rgba(251,191,36,0.04)',
-      }], plotlyLayout('', {
-        yaxis: { title: { text: 'Correlation', font: { size: 11, color: '#8a8578' } }, range: [-1, 1] },
-        shapes: [{ type: 'line', x0: rd.data[0].date, x1: rd.data[rd.data.length-1].date, y0: 0, y1: 0, line: { color: 'rgba(255,255,255,0.06)', width: 1, dash: 'dash' } }],
+      const rdDates = rd.data.map(d => d.date);
+      const rdCorr = rd.data.map(d => d.correlation);
+      const firstDate = rdDates[0];
+      const lastDate = rdDates[rdDates.length - 1];
+
+      Plotly.newPlot('corr-rolling', [
+        // Main correlation line
+        {
+          x: rdDates, y: rdCorr,
+          type: 'scatter', mode: 'lines',
+          line: { color: '#fbbf24', width: 2, shape: 'spline' },
+          fill: 'tozeroy', fillcolor: 'rgba(251,191,36,0.04)',
+          name: 'Correlation',
+          hovertemplate: '%{x}<br>ρ = %{y:.3f}<extra></extra>',
+        },
+      ], plotlyLayout('', {
+        yaxis: {
+          title: { text: 'Correlation (ρ)', font: { size: 11, color: '#8a8578' } },
+          range: [-1.05, 1.05],
+        },
+        // Regime bands — shaded zones
+        shapes: [
+          // Strong positive zone (0.7 → 1)
+          {
+            type: 'rect', x0: firstDate, x1: lastDate,
+            y0: 0.7, y1: 1.0,
+            fillcolor: 'rgba(251,191,36,0.04)', line: { width: 0 }, layer: 'below',
+          },
+          // Neutral zone (-0.3 → 0.3)
+          {
+            type: 'rect', x0: firstDate, x1: lastDate,
+            y0: -0.3, y1: 0.3,
+            fillcolor: 'rgba(255,255,255,0.015)', line: { width: 0 }, layer: 'below',
+          },
+          // Negative zone (-1 → -0.3)
+          {
+            type: 'rect', x0: firstDate, x1: lastDate,
+            y0: -1.0, y1: -0.3,
+            fillcolor: 'rgba(248,113,113,0.03)', line: { width: 0 }, layer: 'below',
+          },
+          // Zero line
+          {
+            type: 'line', x0: firstDate, x1: lastDate,
+            y0: 0, y1: 0,
+            line: { color: 'rgba(255,255,255,0.06)', width: 1, dash: 'dash' },
+          },
+        ],
+        annotations: [
+          { x: firstDate, y: 0.85, text: 'Strong +', showarrow: false,
+            font: { size: 8, color: '#fbbf24' }, xshift: 40 },
+          { x: firstDate, y: 0, text: 'Neutral', showarrow: false,
+            font: { size: 8, color: '#5a5548' }, xshift: 30 },
+          { x: firstDate, y: -0.65, text: 'Divergent', showarrow: false,
+            font: { size: 8, color: '#f87171' }, xshift: 38 },
+        ],
       }), plotlyConfig);
     }
   } catch (err) {
